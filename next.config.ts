@@ -11,7 +11,9 @@ const publicContentSecurityPolicyReportOnly = [
   "object-src 'none'",
   "frame-ancestors 'none'",
   "form-action 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${
+    process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"
+  }`,
   "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline'",
   "style-src-elem 'self'",
