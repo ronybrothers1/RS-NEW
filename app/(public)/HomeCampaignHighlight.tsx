@@ -13,6 +13,16 @@ import { formatRupiah } from "@/lib/assistance";
 
 const HIGHLIGHT_LIMIT = 3;
 
+const pengurusPhotos = [
+  { src: '/images/pengurus/Jrengik-Torjun.jpeg', alt: 'Jrengik & Torjun' },
+  { src: '/images/pengurus/Karang-Penang.jpeg', alt: 'Karang Penang' },
+  { src: '/images/pengurus/Kedungdung.jpeg', alt: 'Kedungdung' },
+  { src: '/images/pengurus/robatal.jpeg', alt: 'robatal' },
+  { src: '/images/pengurus/Sreseh.jpeg', alt: 'Sreseh' },
+  { src: '/images/pengurus/Tambelangan.jpeg', alt: 'Tambelangan' },
+];
+
+
 export default async function HomeCampaignHighlight() {
   const { rows, totals } =
     await getCachedPublicAssistanceIndex();
@@ -48,32 +58,31 @@ export default async function HomeCampaignHighlight() {
           </Link>
         </div>
 
-        {/* LAYOUT DUA KOLOM (Mulai dari sini) */}
+        {/* LAYOUT DUA KOLOM */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           
-          {/* KOLOM KIRI: Slider Foto (CSS Scroll-Snap) */}
+          {/* KOLOM KIRI: Slider Foto Pengurus */}
           <div className="lg:col-span-5 w-full flex flex-col gap-4 sticky top-24">
             <div className="w-full overflow-x-auto snap-x snap-mandatory flex gap-4 rounded-3xl hide-scrollbar">
-              {activeCampaigns.map((campaign) => (
-                <div key={`slide-${campaign.id}`} className="snap-center shrink-0 w-full aspect-[4/3] lg:aspect-square rounded-3xl overflow-hidden bg-slate-100 shadow-sm border border-frame">
-                  {campaign.coverPhotoId ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={`/api/bantuan/${campaign.slug}/cover`}
-                      alt={`Slide ${campaign.title}`}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-slate-300">
-                      <HeartHandshake className="h-16 w-16" />
-                    </div>
-                  )}
+              {pengurusPhotos.map((foto, index) => (
+                <div key={index} className="snap-center shrink-0 w-full aspect-[4/3] lg:aspect-square rounded-3xl overflow-hidden bg-slate-100 shadow-sm border border-frame relative group">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={foto.src}
+                    alt={foto.alt}
+                    className="h-full w-full object-cover"
+                  />
+                  {/* Overlay Keterangan Kecamatan */}
+                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4 pt-12">
+                    <p className="text-white font-bold text-lg text-center drop-shadow-md">
+                      {foto.alt}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
-            {/* Indikator Slider Sederhana */}
             <p className="text-center text-xs text-slate-400 italic">
-              Geser foto untuk melihat kampanye lainnya
+              Geser foto untuk melihat pengurus di kecamatan lain
             </p>
           </div>
 
@@ -81,39 +90,22 @@ export default async function HomeCampaignHighlight() {
           <div className="lg:col-span-7 w-full">
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {activeCampaigns.map((campaign) => {
-                const total =
-                  totals.get(campaign.id) || {
-                    collected: 0,
-                    spent: 0,
-                  };
-
-                const target = Number(
-                  campaign.targetAmount,
-                );
-
-                const progress =
-                  target > 0
-                    ? Math.min(
-                        100,
-                        Math.round(
-                          (total.collected / target) *
-                            100,
-                        ),
-                      )
-                    : 0;
+                const total = totals.get(campaign.id) || { collected: 0, spent: 0 };
+                const target = Number(campaign.targetAmount);
+                const progress = target > 0 ? Math.min(100, Math.round((total.collected / target) * 100)) : 0;
 
                 return (
                   <Link
                     key={campaign.id}
-                    href={`/bantuan/${campaign.slug}`}
+                    href={"/bantuan/" + campaign.slug}
                     className="group flex flex-col overflow-hidden rounded-3xl border border-frame bg-white shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-brand-200 hover:shadow-md focus-visible:border-brand-200"
                   >
                     <div className="aspect-[16/10] bg-slate-100">
                       {campaign.coverPhotoId ? (
-                        /* eslint-disable-next-line @next/next/no-img-element -- campaign cover preserves direct API response and cache semantics */
+                        /* eslint-disable-next-line @next/next/no-img-element */
                         <img
-                          src={`/api/bantuan/${campaign.slug}/cover`}
-                          alt={`Foto kampanye ${campaign.title}`}
+                          src={"/api/bantuan/" + campaign.slug + "/cover"}
+                          alt={"Foto kampanye " + campaign.title}
                           loading="lazy"
                           decoding="async"
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
@@ -150,22 +142,15 @@ export default async function HomeCampaignHighlight() {
                       <div className="mt-auto pt-5">
                         <div className="flex items-center justify-between gap-4 text-xs">
                           <span className="font-semibold text-slate-700">
-                            {formatRupiah(
-                              total.collected,
-                            )}{" "}
-                            terkumpul
+                            {formatRupiah(total.collected)} terkumpul
                           </span>
-                          <span className="text-slate-500">
-                            {progress}%
-                          </span>
+                          <span className="text-slate-500">{progress}%</span>
                         </div>
 
                         <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
                           <div
                             className="h-full rounded-full bg-teal-600"
-                            style={{
-                              width: `${progress}%`,
-                            }}
+                            style={{ width: progress + "%" }}
                           />
                         </div>
 
@@ -183,8 +168,6 @@ export default async function HomeCampaignHighlight() {
             </div>
           </div>
         </div>
-        {/* LAYOUT DUA KOLOM (Selesai) */}
-
       </div>
     </section>
   );
