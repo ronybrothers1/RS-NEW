@@ -27,7 +27,8 @@ export default function PengurusSlider() {
   if (pengurusPhotos.length === 0) return null;
 
   return (
-    <div className="relative w-full overflow-hidden rounded-3xl bg-slate-100 shadow-lg aspect-[16/9] md:aspect-[21/9]">
+    {/* Rasio dinamis: 4:3 di HP, 16:9 di Tablet, 21:9 di Desktop */}
+    <div className="relative w-full overflow-hidden rounded-3xl bg-slate-100 shadow-lg aspect-[4/3] sm:aspect-video md:aspect-[21/9]">
       <div
         className="flex transition-transform duration-700 ease-in-out h-full"
         style={{ transform: `translateX(-${currentIndex * 100}%)` }}
@@ -51,20 +52,20 @@ export default function PengurusSlider() {
         ))}
       </div>
 
-      {/* Aksesibilitas: Ukuran sentuh (touch target) diperbesar menjadi 48x48px */}
-      <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1">
+      {/* Navigasi Titik: Visual kecil di mobile, tapi area klik tetap luas */}
+      <div className="absolute bottom-1 sm:bottom-4 left-0 right-0 flex justify-center gap-0.5 sm:gap-1">
         {pengurusPhotos.map((_, index) => (
           <button
             key={index}
             onClick={() => setCurrentIndex(index)}
-            className="w-12 h-12 flex items-center justify-center focus:outline-none group"
+            className="w-6 h-6 sm:w-10 sm:h-10 flex items-center justify-center focus:outline-none group"
             aria-label={`Go to slide ${index + 1}`}
           >
             <div
-              className={`w-3 h-3 rounded-full transition-all duration-300 ${
+              className={`w-1.5 h-1.5 sm:w-2.5 sm:h-2.5 rounded-full transition-all duration-300 ${
                 index === currentIndex
                   ? "bg-white scale-125"
-                  : "bg-white/50 group-hover:bg-white/80"
+                  : "bg-white/40 group-hover:bg-white/80"
               }`}
             />
           </button>

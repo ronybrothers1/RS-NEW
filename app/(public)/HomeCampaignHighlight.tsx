@@ -19,7 +19,7 @@ export default async function HomeCampaignHighlight() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 text-center">
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl uppercase">
-              Relawan RSI Tingkat Kecamatan
+              Relawan Ruang Sejahtera
             </h2>
             <p className="mt-2 text-sm leading-6 text-slate-600 max-w-2xl mx-auto">
               Sinergi pengurus Ruang Sejahtera Indonesia dalam melayani dan memberdayakan masyarakat di berbagai wilayah.
