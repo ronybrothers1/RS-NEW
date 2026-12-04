@@ -1,5 +1,6 @@
 ﻿import { ArrowRight, HeartHandshake, MapPin, Target } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { getCachedPublicAssistanceIndex } from "@/lib/public-assistance";
 import { formatRupiah } from "@/lib/assistance";
 import PengurusSlider from "./PengurusSlider";
@@ -56,15 +57,14 @@ export default async function HomeCampaignHighlight() {
                   href={`/bantuan/${campaign.slug}`}
                   className="group flex flex-col overflow-hidden rounded-3xl border border-frame bg-white shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-brand-200 hover:shadow-md focus-visible:border-brand-200"
                 >
-                  <div className="aspect-[16/10] bg-slate-100">
+                  <div className="relative aspect-[16/10] bg-slate-100">
                     {campaign.coverPhotoId ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
+                      <Image
                         src={`/api/bantuan/${campaign.slug}/cover`}
                         alt={`Foto kampanye ${campaign.title}`}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center text-slate-300">
