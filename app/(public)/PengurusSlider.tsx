@@ -27,7 +27,6 @@ export default function PengurusSlider() {
   if (pengurusPhotos.length === 0) return null;
 
   return (
-    {/* Rasio dinamis: 4:3 di HP, 16:9 di Tablet, 21:9 di Desktop */}
     <div className="relative w-full overflow-hidden rounded-3xl bg-slate-100 shadow-lg aspect-[4/3] sm:aspect-video md:aspect-[21/9]">
       <div
         className="flex transition-transform duration-700 ease-in-out h-full"
@@ -52,7 +51,6 @@ export default function PengurusSlider() {
         ))}
       </div>
 
-      {/* Navigasi Titik: Visual kecil di mobile, tapi area klik tetap luas */}
       <div className="absolute bottom-1 sm:bottom-4 left-0 right-0 flex justify-center gap-0.5 sm:gap-1">
         {pengurusPhotos.map((_, index) => (
           <button
