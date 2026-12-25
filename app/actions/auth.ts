@@ -1,11 +1,9 @@
 "use server";
 
+import { emailEquals } from "@/lib/email-match";
 import {
   compare,
 } from "bcryptjs";
-import {
-  ilike,
-} from "drizzle-orm";
 import {
   AuthError,
 } from "next-auth";
@@ -114,10 +112,7 @@ export async function loginAction(
       })
       .from(users)
       .where(
-        ilike(
-          users.email,
-          email,
-        ),
+        emailEquals(email),
       )
       .limit(1);
 

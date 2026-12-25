@@ -1,11 +1,11 @@
 "use server";
 
+import { emailEquals } from "@/lib/email-match";
 import {
   hash,
 } from "bcryptjs";
 import {
   eq,
-  ilike,
   or,
 } from "drizzle-orm";
 import {
@@ -108,10 +108,7 @@ export async function createUser(
       })
       .from(users)
       .where(
-        ilike(
-          users.email,
-          email,
-        ),
+        emailEquals(email),
       )
       .limit(1);
 
@@ -122,6 +119,10 @@ export async function createUser(
         "Email sudah digunakan oleh pengguna lain.",
     };
   }
+  if (new TextEncoder().encode(password).length > 72) {
+    return { success: false, error: "Password maksimal 72 karakter." };
+  }
+
   if (password.length < 8) {
     return {
       success: false,

@@ -1,3 +1,4 @@
+import { emailEquals } from "@/lib/email-match";
 import NextAuth from "next-auth";
 
 import Credentials from "next-auth/providers/credentials";
@@ -8,7 +9,6 @@ import {
 
 import {
   eq,
-  ilike,
 } from "drizzle-orm";
 
 import {
@@ -66,10 +66,7 @@ export const {
         const userRecord =
           await db.query.users.findFirst(
             {
-              where: ilike(
-                users.email,
-                email,
-              ),
+              where: emailEquals(email),
             },
           );
 

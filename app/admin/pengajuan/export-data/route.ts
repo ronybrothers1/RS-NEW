@@ -1,4 +1,4 @@
-﻿import {
+import {
   and,
   asc,
   eq,
@@ -52,6 +52,15 @@ export async function GET(request: NextRequest) {
   const month = String(searchParams.get("month") || "").trim();
   const year = String(searchParams.get("year") || "").trim();
 
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (
+    (programId && !isUuid.test(programId)) ||
+    (month && !/^(0?[1-9]|1[0-2])$/.test(month)) ||
+    (year && !/^20\d{2}$/.test(year))
+  ) {
+    return NextResponse.json({ error: "Filter tidak valid." }, { status: 400 });
+  }
+
   const filters: SQL[] = [
     ne(assistanceApplications.status, "DRAFT"),
   ];
@@ -75,7 +84,7 @@ export async function GET(request: NextRequest) {
   }
 
   if (q) {
-    const search = `%${q}%`;
+    const search = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
     const condition = or(
       ilike(assistanceApplications.title, search),
       ilike(assistanceApplications.beneficiaryName, search),
@@ -105,7 +114,12 @@ export async function GET(request: NextRequest) {
     .innerJoin(users, eq(assistanceApplications.applicantId, users.id))
     .innerJoin(programs, eq(assistanceApplications.programId, programs.id))
     .where(and(...filters))
-    .orderBy(asc(assistanceApplications.submittedAt), asc(assistanceApplications.id));
+    .orderBy(asc(assistanceApplications.submittedAt), asc(assistanceApplications.id))
+    .limit(5001);
+
+  if (rows.length > 5000) {
+    return NextResponse.json({ error: "Data terlalu banyak. Persempit filter." }, { status: 413 });
+  }
 
   return NextResponse.json(
     {

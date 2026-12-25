@@ -1,11 +1,9 @@
 "use server";
 
+import { emailEquals } from "@/lib/email-match";
 import {
   hash,
 } from "bcryptjs";
-import {
-  ilike,
-} from "drizzle-orm";
 import {
   revalidatePath,
 } from "next/cache";
@@ -186,9 +184,11 @@ export async function registerUser(
     };
   }
 
-  if (
-    password.length < 8
-  ) {
+  if (new TextEncoder().encode(password).length > 72) {
+    return { success: false, error: "Password maksimal 72 karakter.", verificationRequired: false, emailSent: false };
+  }
+
+  if (password.length < 8) {
     return {
       success: false,
       error:
@@ -231,10 +231,7 @@ export async function registerUser(
       })
       .from(users)
       .where(
-        ilike(
-          users.email,
-          email,
-        ),
+        emailEquals(email),
       )
       .limit(1);
 
@@ -340,6 +337,11 @@ export async function registerUser(
       emailSent,
     };
   } catch (error) {
+    const dbError = error as { code?: string; cause?: { code?: string } };
+    if (dbError.code === "23505" || dbError.cause?.code === "23505") {
+      return { success: false, error: "Email sudah terdaftar. Silakan masuk menggunakan akun tersebut.", verificationRequired: false, emailSent: false };
+    }
+
     console.error(
       "Register user error:",
       error,
