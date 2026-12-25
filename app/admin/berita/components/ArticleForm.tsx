@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle2, Eye } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { createEditorModules } from "./editor-modules";
 import "react-quill-new/dist/quill.snow.css";
 import FeaturedImageUploader from "./FeaturedImageUploader";
 
@@ -83,6 +84,10 @@ export default function ArticleForm({
   });
 
   const [content, setContent] = useState(article?.content ?? "");
+  const [isFeaturedBusy, setIsFeaturedBusy] = useState(false);
+  const [isEditorBusy, setIsEditorBusy] = useState(false);
+  const [editorModules] = useState(() => createEditorModules(setIsEditorBusy));
+  const isUploadingImage = isFeaturedBusy || isEditorBusy;
   const [status, setStatus] = useState<ArticleStatus>(
     article?.status === "SCHEDULED"
       ? "DRAFT"
@@ -231,17 +236,7 @@ export default function ArticleForm({
                   theme="snow"
                   value={content}
                   onChange={setContent}
-                  modules={{
-                    toolbar: [
-                      [{ header: [1, 2, 3, false] }],
-                      ["bold", "italic", "underline", "strike"],
-                      [{ list: "ordered" }, { list: "bullet" }],
-                      [{ align: [] }],
-                      ["blockquote"],
-                      ["link", "image", "video"],
-                      ["clean"],
-                    ],
-                  }}
+                  modules={editorModules}
                 />
               </div>
 
@@ -262,6 +257,7 @@ export default function ArticleForm({
 
                 <FeaturedImageUploader
                   initialUrl={article?.imageUrl}
+                  onBusyChange={setIsFeaturedBusy}
                 />
               </div>
 
@@ -459,10 +455,12 @@ export default function ArticleForm({
 
             <button
               type="submit"
-              disabled={isPending}
+              disabled={isPending || isUploadingImage}
               className="rounded-xl bg-teal-700 px-8 py-2.5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-70"
             >
-              {isPending
+              {isUploadingImage
+                ? "Mengunggah gambar..."
+                : isPending
                 ? "Menyimpan..."
                 : isEdit
                   ? "Simpan Perubahan"

@@ -539,7 +539,8 @@ export async function updateBerita(
     });
 
     if (oldArticle.imageUrl !== updatedArticle.imageUrl) {
-      await deleteUnusedNewsBlob(oldArticle.imageUrl);
+      // Dijalankan setelah respons agar tombol simpan tidak menunggu.
+      after(() => deleteUnusedNewsBlob(oldArticle.imageUrl));
     }
 
     revalidateTag(PUBLIC_ARTICLES_CACHE_TAG);

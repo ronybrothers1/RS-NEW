@@ -9,7 +9,7 @@ import {
   RefreshCw,
   X,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const UPLOAD_TIMEOUT_MS = 120 * 1000;
@@ -37,7 +37,13 @@ function sanitizeFilename(filename: string) {
   return `${base || "gambar"}${extension}`;
 }
 
-export default function FeaturedImageUploader({ initialUrl = "" }: { initialUrl?: string | null }) {
+export default function FeaturedImageUploader({
+  initialUrl = "",
+  onBusyChange,
+}: {
+  initialUrl?: string | null;
+  onBusyChange?: (busy: boolean) => void;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [imageUrl, setImageUrl] = useState(initialUrl ?? "");
@@ -45,6 +51,10 @@ export default function FeaturedImageUploader({ initialUrl = "" }: { initialUrl?
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    onBusyChange?.(isUploading);
+  }, [isUploading, onBusyChange]);
 
   const selectFile = () => {
     if (!isUploading && !isOptimizing) {
