@@ -30,7 +30,7 @@ function createContentSecurityPolicy(
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    "connect-src 'self' https://vercel-storage.com https://*.vercel-storage.com",
+    "connect-src 'self' https://vercel.com/api/blob https://vercel.com/api/blob/ https://vercel-storage.com https://*.vercel-storage.com",
     "frame-src https://www.tiktok.com https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://youtube-nocookie.com https://player.vimeo.com",
     "media-src 'self' blob:",
     "worker-src 'self' blob:",
