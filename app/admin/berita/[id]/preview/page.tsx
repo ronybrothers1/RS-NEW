@@ -1,3 +1,4 @@
+import { canManageArticle, getCurrentContentUser } from "@/lib/content-access";
 import { db } from "@/src/db";
 import { articles, users } from "@/src/db/schema";
 import { eq } from "drizzle-orm";
@@ -14,6 +15,10 @@ export default async function PreviewBeritaPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
+  if (!(await canManageArticle(await getCurrentContentUser(), id))) {
+    notFound();
+  }
 
   const [articleData] = await db
     .select({

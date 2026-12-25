@@ -117,6 +117,13 @@ export const authConfig = {
           return redirectToLogin();
         }
 
+        // Admin kecamatan hanya boleh membuka berita dan kegiatan.
+        if (isLoggedIn && role === "ADMIN_KECAMATAN") {
+          return /^\/admin\/(berita|kegiatan)(\/|$)/.test(pathname)
+            ? true
+            : Response.redirect(new URL("/admin/berita", nextUrl));
+        }
+
         if (!isStaff) {
           return Response.redirect(
             new URL(

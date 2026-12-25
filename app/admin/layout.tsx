@@ -31,7 +31,8 @@ export default async function AdminLayout({
     !currentUser ||
     (
       currentUser.role !== "ADMIN" &&
-      currentUser.role !== "OPERATOR"
+      currentUser.role !== "OPERATOR" &&
+      currentUser.role !== "ADMIN_KECAMATAN"
     )
   ) {
     return <AccessRevoked />;

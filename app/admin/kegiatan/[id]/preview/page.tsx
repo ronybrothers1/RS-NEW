@@ -1,4 +1,5 @@
-﻿import TikTokPreview from "../../components/TikTokPreview";
+﻿import { canManageActivity, getCurrentContentUser } from "@/lib/content-access";
+import TikTokPreview from "../../components/TikTokPreview";
 import { db } from "@/src/db";
 import { activities, programs } from "@/src/db/schema";
 import { eq } from "drizzle-orm";
@@ -20,6 +21,10 @@ export default async function PreviewKegiatanPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
+  if (!(await canManageActivity(await getCurrentContentUser(), id))) {
+    notFound();
+  }
 
   const [data] = await db
     .select({

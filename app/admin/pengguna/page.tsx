@@ -89,6 +89,9 @@ export default async function PenggunaPage({
           <h1 className="text-2xl font-bold text-slate-900">Manajemen Pengguna</h1>
           <p className="text-slate-500 text-sm mt-1">Kelola akun pengguna, operator, dan administrator yayasan.</p>
         </div>
+        <Link href="/admin/pengguna/kecamatan" className="inline-flex items-center justify-center rounded-lg border border-teal-200 bg-teal-50 px-4 py-2 text-sm font-medium text-teal-700">
+          Akun Kecamatan
+        </Link>
         <Link 
           href="/admin/pengguna/tambah" 
           className="inline-flex items-center justify-center px-4 py-2 bg-teal-700 text-white rounded-lg text-sm font-medium hover:bg-teal-800 transition-colors"

@@ -261,7 +261,7 @@ export default function AdminSidebar({ role }: AdminSidebarProps) {
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-wide text-brand-300">Mode kerja</p>
               <p className="truncate text-sm font-semibold text-white">
-                {role === "ADMIN" ? "Administrator" : "Operator"}
+                {role === "ADMIN" ? "Administrator" : role === "ADMIN_KECAMATAN" ? "Admin Kecamatan" : "Operator"}
               </p>
             </div>
           </div>
@@ -272,7 +272,9 @@ export default function AdminSidebar({ role }: AdminSidebarProps) {
             Operasional
           </p>
           <div className="space-y-1">
-            {menuItems.map((item) => {
+            {menuItems
+              .filter((item) => role !== "ADMIN_KECAMATAN" || item.id === "berita" || item.id === "kegiatan")
+              .map((item) => {
               if (!item.children) return renderLink(item);
 
               const active = isParentActive(item);

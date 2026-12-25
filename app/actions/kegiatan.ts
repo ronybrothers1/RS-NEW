@@ -1,6 +1,6 @@
 "use server";
 
-import { getCurrentStaffUser } from "@/lib/current-authz";
+import { canManageActivity, getCurrentContentUser } from "@/lib/content-access";
 import { PUBLIC_ACTIVITIES_CACHE_TAG } from "@/lib/public-activities";
 import { db } from "@/src/db";
 import { activities, auditLogs } from "@/src/db/schema";
@@ -80,7 +80,7 @@ export async function saveKegiatan(
   _prevState: KegiatanActionState,
   formData: FormData,
 ): Promise<KegiatanActionState> {
-  const staff = await getCurrentStaffUser();
+  const staff = await getCurrentContentUser();
 
   if (!staff) {
     return {
@@ -129,6 +129,10 @@ export async function saveKegiatan(
       success: false,
       error: "ID kegiatan tidak valid.",
     };
+  }
+
+  if (id && !(await canManageActivity(staff, id))) {
+    return { success: false, error: "Anda hanya bisa mengubah kegiatan buatan sendiri." };
   }
 
   if (id && !isRevision(revision)) {
@@ -304,13 +308,17 @@ export async function archiveKegiatan(
   id: string,
   revision: string,
 ) {
-  const staff = await getCurrentStaffUser();
+  const staff = await getCurrentContentUser();
 
   if (!staff) {
     return {
       success: false,
       error: "Unauthorized",
     };
+  }
+
+  if (!(await canManageActivity(staff, id))) {
+    return { success: false, error: "Anda hanya bisa mengubah kegiatan buatan sendiri." };
   }
 
   if (!isUuid(id)) {
@@ -414,13 +422,17 @@ export async function deleteKegiatan(
   id: string,
   revision: string,
 ) {
-  const staff = await getCurrentStaffUser();
+  const staff = await getCurrentContentUser();
 
   if (!staff) {
     return {
       success: false,
       error: "Unauthorized",
     };
+  }
+
+  if (!(await canManageActivity(staff, id))) {
+    return { success: false, error: "Anda hanya bisa mengubah kegiatan buatan sendiri." };
   }
 
   if (!isUuid(id)) {
@@ -524,13 +536,17 @@ export async function togglePublishKegiatan(
   currentStatus: boolean,
   revision: string,
 ) {
-  const staff = await getCurrentStaffUser();
+  const staff = await getCurrentContentUser();
 
   if (!staff) {
     return {
       success: false,
       error: "Unauthorized",
     };
+  }
+
+  if (!(await canManageActivity(staff, id))) {
+    return { success: false, error: "Anda hanya bisa mengubah kegiatan buatan sendiri." };
   }
 
   if (!isUuid(id)) {

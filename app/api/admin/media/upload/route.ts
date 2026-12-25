@@ -8,8 +8,8 @@ import {
 } from "next/server";
 
 import {
-  getCurrentStaffUser,
-} from "@/lib/current-authz";
+  getCurrentContentUser,
+} from "@/lib/content-access";
 import {
   rateLimit,
 } from "@/lib/rate-limit";
@@ -159,7 +159,7 @@ export async function POST(
   request: Request,
 ): Promise<NextResponse> {
   const staff =
-    await getCurrentStaffUser();
+    await getCurrentContentUser();
 
   if (!staff) {
     return NextResponse.json(

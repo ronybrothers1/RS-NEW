@@ -1,6 +1,6 @@
 "use server";
 
-import { getCurrentStaffUser } from "@/lib/current-authz";
+import { canManageArticle, getCurrentContentUser } from "@/lib/content-access";
 import { db } from "@/src/db";
 import { articles, auditLogs, programs } from "@/src/db/schema";
 import { and, eq, isNull, ne } from "drizzle-orm";
@@ -117,7 +117,7 @@ function parseScheduledAt(value: FormDataEntryValue | null) {
 }
 
 async function getEditorUser() {
-  return getCurrentStaffUser();
+  return getCurrentContentUser();
 }
 
 function scheduleIndexNow(urls: string[]) {
@@ -406,6 +406,10 @@ export async function updateBerita(
     };
   }
 
+  if (!(await canManageArticle(staff, id))) {
+    return { success: false, error: "Anda hanya bisa mengubah berita buatan sendiri." };
+  }
+
   const [oldArticle] = await db
     .select()
     .from(articles)
@@ -594,6 +598,10 @@ export async function updateBeritaProgram(
       error:
         "Anda tidak memiliki akses untuk mengubah program berita.",
     };
+  }
+
+  if (!(await canManageArticle(staff, id))) {
+    return { success: false, error: "Anda hanya bisa mengubah berita buatan sendiri." };
   }
 
   if (!isUuid(id)) {
@@ -827,6 +835,10 @@ export async function archiveBerita(
     };
   }
 
+  if (!(await canManageArticle(staff, id))) {
+    return { success: false, error: "Anda hanya bisa mengubah berita buatan sendiri." };
+  }
+
   const [oldArticle] = await db
     .select()
     .from(articles)
@@ -898,6 +910,10 @@ export async function deleteBerita(
       success: false,
       error: "Anda tidak memiliki akses untuk menghapus berita.",
     };
+  }
+
+  if (!(await canManageArticle(staff, id))) {
+    return { success: false, error: "Anda hanya bisa mengubah berita buatan sendiri." };
   }
 
   try {

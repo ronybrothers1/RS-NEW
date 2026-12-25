@@ -78,7 +78,11 @@ export default function LoginPage() {
         const role =
           session?.user?.role;
 
-        if (
+        if (role === "ADMIN_KECAMATAN") {
+          router.replace(
+            "/admin/berita",
+          );
+        } else if (
           role === "ADMIN" ||
           role === "OPERATOR"
         ) {
@@ -151,7 +155,7 @@ export default function LoginPage() {
                 htmlFor="login-email"
                 className="mb-2 block text-sm font-medium text-slate-700"
               >
-                Email
+                Email atau Username
               </label>
 
               <div className="relative">
@@ -159,11 +163,11 @@ export default function LoginPage() {
 
                 <input
                   id="login-email"
-                  type="email"
+                  type="text"
                   name="email"
                   required
-                  autoComplete="email"
-                  placeholder="nama@email.com"
+                  autoComplete="username"
+                  placeholder="nama@email.com atau kec.nama"
                   className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3 text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                 />
               </div>

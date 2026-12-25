@@ -81,7 +81,8 @@ export default function AdminHeader({
   };
   role:
     | "ADMIN"
-    | "OPERATOR";
+    | "OPERATOR"
+    | "ADMIN_KECAMATAN";
 }) {
   const pathname =
     usePathname();
@@ -183,7 +184,9 @@ export default function AdminHeader({
               {role ===
               "ADMIN"
                 ? "Administrator"
-                : "Operator"}
+                : role === "ADMIN_KECAMATAN"
+                  ? "Admin Kecamatan"
+                  : "Operator"}
             </span>
           </div>
 

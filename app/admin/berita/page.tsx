@@ -1,5 +1,7 @@
 export const dynamic = "force-dynamic";
 
+import { getCurrentContentUser } from "@/lib/content-access";
+import { notFound } from "next/navigation";
 import { db } from "@/src/db";
 import { articles, programs, users } from "@/src/db/schema";
 import { asc, desc, eq } from "drizzle-orm";
@@ -50,6 +52,9 @@ export default async function BeritaPage({
     (currentPage - 1) *
     PAGE_SIZE;
 
+  const viewer = await getCurrentContentUser();
+  if (!viewer) notFound();
+
   const [
     articleRows,
     activePrograms,
@@ -80,6 +85,11 @@ export default async function BeritaPage({
           articles.programId,
           programs.id,
         ),
+      )
+      .where(
+        viewer.role === "ADMIN_KECAMATAN"
+          ? eq(articles.authorId, viewer.id)
+          : undefined,
       )
       .orderBy(
         desc(

@@ -1,4 +1,6 @@
-﻿import { db } from "@/src/db";
+﻿import { getCurrentContentUser, ownActivitiesFilter } from "@/lib/content-access";
+import { notFound } from "next/navigation";
+import { db } from "@/src/db";
 import { activities, programs } from "@/src/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import {
@@ -55,6 +57,9 @@ export default async function KegiatanPage({
   const offset =
     (currentPage - 1) *
     PAGE_SIZE;
+  const viewer = await getCurrentContentUser();
+  if (!viewer) notFound();
+
   const activityRows = await db
     .select({
       activity: {
@@ -76,6 +81,11 @@ export default async function KegiatanPage({
     .leftJoin(
       programs,
       eq(activities.programId, programs.id),
+    )
+    .where(
+      viewer.role === "ADMIN_KECAMATAN"
+        ? ownActivitiesFilter(viewer.id)
+        : undefined,
     )
     .orderBy(
       desc(activities.date),

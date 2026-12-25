@@ -1,3 +1,4 @@
+import { canManageActivity, getCurrentContentUser } from "@/lib/content-access";
 import KegiatanForm from "../../components/KegiatanForm";
 import { db } from "@/src/db";
 import { activities, programs } from "@/src/db/schema";
@@ -14,6 +15,10 @@ export default async function EditKegiatanPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
+  if (!(await canManageActivity(await getCurrentContentUser(), id))) {
+    notFound();
+  }
 
   const [activity] = await db
     .select({

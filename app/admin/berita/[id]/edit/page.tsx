@@ -1,3 +1,4 @@
+import { canManageArticle, getCurrentContentUser } from "@/lib/content-access";
 import ArticleForm from "../../components/ArticleForm";
 import { sanitizeArticleHtml } from "@/lib/article-content";
 import { db } from "@/src/db";
@@ -19,6 +20,10 @@ export default async function EditBeritaPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
+  if (!(await canManageArticle(await getCurrentContentUser(), id))) {
+    notFound();
+  }
 
   const [
     articleRows,

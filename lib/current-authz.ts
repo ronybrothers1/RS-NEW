@@ -24,7 +24,8 @@ export type CurrentDbUser = {
   role:
     | "ADMIN"
     | "OPERATOR"
-    | "USER";
+    | "USER"
+    | "ADMIN_KECAMATAN";
   emailVerifiedAt:
     Date | null;
   sessionVersion:

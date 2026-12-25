@@ -13,7 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
-export const roleEnum = pgEnum('role', ['ADMIN', 'OPERATOR', 'USER']);
+export const roleEnum = pgEnum('role', ['ADMIN', 'OPERATOR', 'USER', 'ADMIN_KECAMATAN']);
 export const trxTypeEnum = pgEnum('trx_type', ['IN', 'OUT']);
 export const financialTransactionCategoryEnum = pgEnum(
   'financial_transaction_category',

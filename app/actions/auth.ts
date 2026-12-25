@@ -1,5 +1,6 @@
 "use server";
 
+import { toLoginEmail } from "@/lib/kecamatan";
 import { emailEquals } from "@/lib/email-match";
 import {
   compare,
@@ -43,12 +44,13 @@ export async function loginAction(
   _prevState: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
-  const email = String(
+  const identifier = String(
     formData.get("email") ||
       "",
   )
     .trim()
     .toLowerCase();
+  const email = identifier ? toLoginEmail(identifier) : "";
 
   const password = String(
     formData.get("password") ||
